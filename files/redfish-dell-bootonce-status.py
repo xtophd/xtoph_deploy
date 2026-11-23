@@ -63,11 +63,9 @@ override_mode     = data['Boot']['BootSourceOverrideMode']
 override_target   = data['Boot']['BootSourceOverrideTarget']
 override_enabled  = data['Boot']['BootSourceOverrideEnabled']
 
-print("Current Override Mode: %s" % override_mode)
-print("Current Override Target: %s" % override_target)
-print("Current Override Enabled: %s" % override_enabled)
-
-print("")
+print("Current Override Mode: %s" % override_mode,  file=sys.stderr)
+print("Current Override Target: %s" % override_target,  file=sys.stderr)
+print("Current Override Enabled: %s" % override_enabled,  file=sys.stderr)
 
 ##
 ##    Ouput status of boot-once override device

@@ -60,8 +60,6 @@ else
     exit 1
 fi
 
-echo "racadm -u $bmc_username -p $bmc_password -r $bmc_ip $bmc_cmd"
-
 RESPONSE=`racadm -u $bmc_username \
                  -p $bmc_password \
                  -r $bmc_ip       \

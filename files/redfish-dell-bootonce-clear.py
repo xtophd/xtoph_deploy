@@ -8,12 +8,14 @@
 #
 #   The curl equivalent:
 #
-#      Discover one time bootable devices
+#      
+#          Show the Job Queue
+#          curl --insecure -s -u $BMC_USER:$BMC_PASS 'https://$BMC_IP/redfish/v1/Managers/iDRAC.Embedded.1/Jobs' | jq
 #
-#          curl --insecure -s -u $BMC_USER:$BMC_PASS 'https://$BMC_IP/redfish/v1/Systems/System.Embedded.1/BootOptions?$expand=*($levels=1)' | jq
-#
-#      Show the current boot settings (includes override target)
-#
+#          Clear the Job Queue
+#          curl --insecure -s -u $BMC_USER:$BMC_PASS -H "Content-Type: application/json" -X "POST" -d '{ "JobID": "JID_CLEARALL_FORCE" }' 'https://192.168.10.53/redfish/v1/Managers/iDRAC.Embedded.1/Oem/Dell/DellJobService/Actions/DellJobService.DeleteJobQueue' | jq 
+#     
+#          Clear BootOnce flag
 #          curl  --insecure -s -u $BMC_USER:$BMC_PASS 'https://$BMC_IP/redfish/v1/Systems/System.Embedded.1/' | jq '.Boot'
 #
 
@@ -61,28 +63,59 @@ override_target = data['Boot']['BootSourceOverrideTarget']
 print("Current Override Mode: %s" % override_mode)
 print("Current Override Target: %s" % override_target)
 
-print("")
-
-##
-##    BootOnce: 'disable' and set boot device to 'normal'
-##
-
 if override_target != "None":
-    
-    url      = 'https://%s/redfish/v1/Managers/iDRAC.Embedded.1/Actions/Oem/EID_674_Manager.ImportSystemConfiguration' % bmc_ip
+
+    ##
+    ##    Clear Job Queue:  having an active job in the queue will block
+    ##                      out ability to clear the bootonce mode.  This can
+    ##                      cause the iDRAC to reset, which may take up to
+    ##                      90 secs.
+    ##
+
+    print("Attempting to clear job queue", file=sys.stderr)
+
+    url      = 'https://%s/redfish/v1/Managers/iDRAC.Embedded.1/Oem/Dell/DellJobService/Actions/DellJobService.DeleteJobQueue' % bmc_ip
     headers  = {'content-type': 'application/json'}
-    payload  = {"ShareParameters": {"Target":"ALL"},"ImportBuffer": "<SystemConfiguration><Component FQDD=\"iDRAC.Embedded.1\"><Attribute Name=\"ServerBoot.1#BootOnce\">Disabled</Attribute><Attribute Name=\"ServerBoot.1#FirstBootDevice\">Normal</Attribute></Component></SystemConfiguration>"}
-    
+    payload  = {"JobID": "JID_CLEARALL_FORCE"}
+
     response = requests.post(url, data=json.dumps(payload), headers=headers, auth=(bmc_username, bmc_password), verify=False)
     
     result_code = response.status_code
     
-    if result_code == 202:
-        print("SUCCESS: result code %s returned" % result_code)
-    else:
-        print("FAIL: result code %s returned" % result_code)
+    if result_code != 200:
+        print("FATAL: clear job queue result code %s returned" % result_code)
         print(response.json())
         sys.exit(1)
+    else:
+        print("SUCCESS: job queue cleared, result code: %s" % result_code)
+   
+
+    ## 
+    ##    Clear Bootonce Flag
+    ## 
+
+    url      = 'https://%s/redfish/v1/Systems/System.Embedded.1' % bmc_ip
+    headers  = {'content-type': 'application/json'}
+
+    if override_mode == "UEFI":
+        print("Setting UEFI boot-once target: %s" % "None")
+        payload  = {'Boot':{'BootSourceOverrideTarget':'None', 'BootSourceOverrideEnabled': 'Disabled'}}
+
+    else:
+        print("Setting BIOS boot-once target: Pxe")
+        payload  = {'Boot':{'BootSourceOverrideTarget':'None', 'BootSourceOverrideEnabled': 'Disabled'}}
+
+    response = requests.patch(url, data=json.dumps(payload), headers=headers, auth=(bmc_username, bmc_password), verify=False)
+
+    result_code = response.status_code
+
+    if result_code != 200:
+        print("FATAL: clear boot-once result code %s returned" % result_code)
+        print(response.json())
+        sys.exit(1)
+    else:
+        print("SUCCESS: boot-once cleared")
 
 else:
-    print("SUCCESS: no bootonce setting detected")
+    print("SUCCESS: no boot-once detected")
+

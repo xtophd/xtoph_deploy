@@ -134,10 +134,11 @@ headers  = {'content-type': 'application/json'}
 
 if override_mode == "UEFI":
     print("Setting UEFI boot-once target: %s" % pxe_uefi)
-    payload  = {'Boot':{'BootSourceOverrideTarget':'Pxe', 'UefiTargetBootSourceOverride': pxe_uefi}}
+    payload  = {'Boot':{'BootSourceOverrideTarget':'Pxe', 'UefiTargetBootSourceOverride': pxe_uefi, 'BoOtSourceOverrideEnabled': 'Once'}}
+
 else:
     print("Setting BIOS boot-once target: Pxe")
-    payload  = {'Boot':{'BootSourceOverrideTarget':'Pxe'}}
+    payload  = {'Boot':{'BootSourceOverrideTarget':'Pxe', 'BootSourceOverrideEnabled': 'Once'}}
 
 response = requests.patch(url, data=json.dumps(payload), headers=headers, auth=(bmc_username, bmc_password), verify=False)
 

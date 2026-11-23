@@ -47,22 +47,42 @@ bmc_username = args["u"]
 bmc_password = args["p"]
 
 
+##
+##    Get virtualmedia status
+##
+##    NOTE: the value we want is a boolean, so simple evaluation works
+##
+
+url      = 'https://%s/redfish/v1/Managers/iDRAC.Embedded.1/VirtualMedia/CD' % bmc_ip
+response = requests.get(url, auth=(bmc_username, bmc_password), verify=False)
+
+data = response.json()
+
+if ( data['Inserted'] ):
+    result = "inserted"
+else:
+    result = "ejected"
 
 ## 
 ##    Eject Virtual Media
 ## 
 
-url      = 'https://%s/redfish/v1/Managers/iDRAC.Embedded.1/VirtualMedia/CD/Actions/VirtualMedia.EjectMedia' % bmc_ip
-headers  = {'content-type': 'application/json'}
+if result != "ejected":
 
-response = requests.post(url, data='{}', headers=headers, auth=(bmc_username, bmc_password), verify=False)
+    url      = 'https://%s/redfish/v1/Managers/iDRAC.Embedded.1/VirtualMedia/CD/Actions/VirtualMedia.EjectMedia' % bmc_ip
+    headers  = {'content-type': 'application/json'}
+    
+    response = requests.post(url, data='{}', headers=headers, auth=(bmc_username, bmc_password), verify=False)
+    
+    result_code = response.status_code
+    
+    if result_code == 204:
+        print("SUCCESS: result code %s returned" % result_code)
+    else:
+        print("FAIL: result code %s returned" % result_code)
+        print(response.json())
+        sys.exit(1)
 
-result_code = response.status_code
-
-if result_code == 204:
-    print("SUCCESS: result code %s returned" % result_code)
 else:
-    print("FAIL: result code %s returned" % result_code)
-    print(response.json())
-    sys.exit(1)
+    print("SUCCESS: vMEDIA is already ejected")
 
