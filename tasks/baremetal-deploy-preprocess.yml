@@ -84,6 +84,7 @@
              - "BMC Media Status    : {{ xtoph_deploy.machine_profile.bmc.media_status }}"
              - "BMC Media Eject     : {{ xtoph_deploy.machine_profile.bmc.media_eject }}"
              - "BMC Media Insert    : {{ xtoph_deploy.machine_profile.bmc.media_insert }}"
+             - "BMC Reset           : {{ xtoph_deploy.machine_profile.bmc.reset }}"
         when:
           - xtoph_deploy.debug == true
 
@@ -107,6 +108,45 @@
       - set_fact:
           deploy_node: true
         when: bmc_result.stdout == "off"
+
+      ##
+      ##    RESET BMC
+      ##
+      ##      We have run into issues (ex: r630 idrac and virtual media won't load/unload, or openBMC redfish stops responding)
+      ##      and a reset will often clear the issue.  
+      ##
+      ##      If parameter is set && reset script is length()
+      ##        - issue BMC reset
+      ##        - pause 30 seconds (reset can take a few seconds to kick in)
+      ##        - wait for ping
+      ##
+
+      - name: "baremetal-deploy-preprocess : (BMC) reset/reboot bmc"
+        script: >
+            {{ xtoph_deploy.machine_profile.bmc.reset }}
+            -u {{ t_user }}
+            -p {{ t_pass }}
+            -i {{ t_bmc }}
+        register: bmc_result
+        when:
+          - xtoph_deploy.machine_profile.bmc_reset
+
+      - name: "baremetal-deploy-preprocess : (BMC) pause for 30 seconds"
+        pause:
+          seconds: 30
+        when:
+          - xtoph_deploy.machine_profile.bmc_reset
+
+      - name: "baremetal-deploy-preprocess : (BMC) wait for restart"
+        wait_for:
+          host: "{{ t_bmc }}"
+          connect_timeout: 5
+          port: 80
+          sleep: 15
+          state: started
+          timeout: 1800
+        when:
+          - xtoph_deploy.machine_profile.bmc_reset
 
   vars:
 

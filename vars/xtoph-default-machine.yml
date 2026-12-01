@@ -349,7 +349,7 @@ kaytus-kr2280:
         bootonce_pxe:    "redfish-openbmc-bootonce-pxe.py"
         bootonce_clear:  "redfish-openbmc-bootonce-clear.py"
         custom_actions:  "redfish-noop.py"
-        reset:           ""
+        reset:           "ipmi-reset.sh"
 
 
 ##
@@ -389,11 +389,12 @@ qct-d55q-2u:
         media_status:    "redfish-qct-vmedia-status.py"
         media_eject:     "redfish-qct-vmedia-eject.py"
         media_insert:    "redfish-qct-vmedia-insert.py"
+        bootonce_status: "redfish-qct-bootonce-status.py"
         bootonce_media:  "manual"
         bootonce_pxe:    "manual"
         bootonce_clear:  "manual"
         custom_actions:  "redfish-noop.py"
-        reset:           ""
+        reset:           "ipmi-reset.sh"
 
 
 
@@ -434,11 +435,12 @@ dell_r630:
         media_status:    "racadm-vmedia-status.sh"
         media_eject:     "racadm-vmedia-eject.sh"
         media_insert:    "racadm-vmedia-insert.sh"
+        bootonce_status: "redfish-dell-bootonce-status.py"
         bootonce_media:  "racadm-bootonce-vmedia.sh"
         bootonce_pxe:    "racadm-bootonce-pxe.sh"
         bootonce_clear:  "racadm-bootonce-clear.sh"
         custom_actions:  "racadm-custom-actions.sh"
-        reset:           "racadm-reset.sh"
+        reset:           "ipmi-reset.sh"
 
 dell-r630-s130:
       platform: "baremetal"
@@ -472,11 +474,12 @@ dell-r630-s130:
         media_status:    "redfish-dell-vmedia-status.py"
         media_eject:     "redfish-dell-vmedia-eject.py"
         media_insert:    "redfish-dell-vmedia-insert.py"
+        bootonce_status: "redfish-dell-bootonce-status.py"
         bootonce_media:  "redfish-dell-bootonce-vmedia.py"
         bootonce_pxe:    "racadm-bootonce-pxe.sh"
         bootonce_clear:  "racadm-bootonce-clear.sh"
         custom_actions:  "redfish-dell-custom-actions.py"
-        reset:           "racadm-reset.sh"
+        reset:           "ipmi-reset.sh"
 
 dell_r630_uefi:
       platform: "baremetal"
@@ -510,6 +513,7 @@ dell_r630_uefi:
         media_status:    "redfish-dell-vmedia-status.py"
         media_eject:     "redfish-dell-vmedia-eject.py"
         media_insert:    "redfish-dell-vmedia-insert.py"
+        bootonce_status: "redfish-dell-bootonce-status.py"
         bootonce_media:  "redfish-dell-bootonce-vmedia.py"
         bootonce_pxe:    "racadm-bootonce-pxe.sh"
         bootonce_clear:  "racadm-bootonce-clear.sh"
@@ -541,6 +545,7 @@ dell_r740:
         default:
           ip: "{{ h_netIP | default('') }}"
           mac: "{{ h_netMAC| default('') }}"
+      bmc_reset: "{{ bmc_reset| default(False) }}"
       bmc:
         fqdn:            "{{ bmc_fqdn | default('') }}"
         login_status:    "redfish-dell-login-status.py"
@@ -550,9 +555,10 @@ dell_r740:
         media_status:    "redfish-dell-vmedia-status.py"
         media_eject:     "redfish-dell-vmedia-eject.py"
         media_insert:    "redfish-dell-vmedia-insert.py"
+        bootonce_status: "redfish-dell-bootonce-status.py"
         bootonce_media:  "redfish-dell-bootonce-vmedia.py"
         bootonce_pxe:    "redfish-dell-bootonce-pxe.py"
-        bootonce_clear:  "racadm-bootonce-clear.sh"
+        bootonce_clear:  "redfish-dell-bootonce-clear.py"
         custom_actions:  "redfish-dell-custom-actions.py"
         reset:           "racadm-reset.sh"
 
@@ -581,6 +587,7 @@ dell_r740_uefi:
         default:
           ip: "{{ h_netIP | default('') }}"
           mac: "{{ h_netMAC| default('') }}"
+      bmc_reset: "{{ bmc_reset| default(False) }}"
       bmc:
         fqdn:            "{{ bmc_fqdn | default('') }}"
         login_status:    "redfish-dell-login-status.py"
@@ -590,6 +597,7 @@ dell_r740_uefi:
         media_status:    "redfish-dell-vmedia-status.py"
         media_eject:     "redfish-dell-vmedia-eject.py"
         media_insert:    "redfish-dell-vmedia-insert.py"
+        bootonce_status: "redfish-dell-bootonce-status.py"
         bootonce_media:  "redfish-dell-bootonce-vmedia.py"
         bootonce_pxe:    "redfish-dell-bootonce-pxe.py"
         bootonce_clear:  "redfish-dell-bootonce-clear.py"
@@ -620,6 +628,7 @@ dell_r750_uefi:
         default:
           ip: "{{ h_netIP | default('') }}"
           mac: "{{ h_netMAC| default('') }}"
+      bmc_reset: "{{ bmc_reset| default(False) }}"
       bmc:
         fqdn:            "{{ bmc_fqdn | default('') }}"
         login_status:    "redfish-dell-login-status.py"
@@ -629,11 +638,12 @@ dell_r750_uefi:
         media_status:    "redfish-dell-vmedia-status.py"
         media_eject:     "redfish-dell-vmedia-eject.py"
         media_insert:    "redfish-dell-vmedia-insert.py"
+        bootonce_status: "redfish-dell-bootonce-status.py"
         bootonce_media:  "redfish-dell-bootonce-vmedia.py"
         bootonce_pxe:    "redfish-dell-bootonce-pxe.py"
         bootonce_clear:  "redfish-dell-bootonce-clear.py"
         custom_actions:  "redfish-dell-custom-actions.py"
-        reset:           "racadm-reset.sh"
+        reset:           "openipmi-reset.sh"
 
 dell_r750_sriov:
       platform: "baremetal"
@@ -668,11 +678,12 @@ dell_r750_sriov:
         media_status:    "redfish-dell-vmedia-status.py"
         media_eject:     "redfish-dell-vmedia-eject.py"
         media_insert:    "redfish-dell-vmedia-insert.py"
+        bootonce_status: "redfish-dell-bootonce-status.py"
         bootonce_media:  "redfish-dell-bootonce-vmedia.py"
         bootonce_pxe:    "redfish-dell-bootonce-pxe.py"
         bootonce_clear:  "redfish-dell-bootonce-clear.py"
         custom_actions:  "redfish-dell-custom-actions.py"
-        reset:           "racadm-reset.sh"
+        reset:           "openipmi-reset.sh"
 
 dell_r750_nvme:
       platform: "baremetal"
@@ -707,11 +718,12 @@ dell_r750_nvme:
         media_status:    "redfish-dell-vmedia-status.py"
         media_eject:     "redfish-dell-vmedia-eject.py"
         media_insert:    "redfish-dell-vmedia-insert.py"
+        bootonce_status: "redfish-dell-bootonce-status.py"
         bootonce_media:  "redfish-dell-bootonce-vmedia.py"
         bootonce_pxe:    "redfish-dell-bootonce-pxe.py"
         bootonce_clear:  "redfish-dell-bootonce-clear.py"
         custom_actions:  "redfish-dell-custom-actions.py"
-        reset:           "racadm-reset.sh"
+        reset:           "openipmi-reset.sh"
 
 dell_xr:
       platform: "baremetal"
@@ -745,12 +757,12 @@ dell_xr:
         media_status:    "redfish-dell-vmedia-status.py"
         media_eject:     "redfish-dell-vmedia-eject.py"
         media_insert:    "redfish-dell-vmedia-insert.py"
+        bootonce_status: "redfish-dell-bootonce-status.py"
         bootonce_media:  "redfish-dell-bootonce-vmedia.py"
         bootonce_pxe:    "redfish-dell-bootonce-pxe.py"
-        #bootonce_clear:  "racadm-bootonce-clear.sh"
         bootonce_clear:  "redfish-dell-bootonce-clear.py"
         custom_actions:  "redfish-dell-custom-actions.py"
-        reset:           "racadm-reset.sh"
+        reset:           "openipmi-reset.sh"
 
 
 
@@ -786,9 +798,9 @@ dell_c6615:
         media_status:    "redfish-dell-vmedia-status.py"
         media_eject:     "redfish-dell-vmedia-eject.py"
         media_insert:    "redfish-dell-vmedia-insert.py"
+        bootonce_status: "redfish-dell-bootonce-status.py"
         bootonce_media:  "redfish-dell-bootonce-vmedia.py"
         bootonce_pxe:    "redfish-dell-bootonce-pxe.py"
-        #bootonce_clear:  "racadm-bootonce-clear.sh"
         bootonce_clear:  "redfish-dell-bootonce-clear.py"
         custom_actions:  "redfish-dell-custom-actions.py"
         reset:           "racadm-reset.sh"

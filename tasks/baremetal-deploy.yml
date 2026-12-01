@@ -110,6 +110,7 @@
                   - "BMC VMedia Status   : {{ xtoph_deploy.machine_profile.bmc.media_status }}"
                   - "BMC VMedia Insert   : {{ xtoph_deploy.machine_profile.bmc.media_insert }}"
                   - "BMC VMedia Eject    : {{ xtoph_deploy.machine_profile.bmc.media_eject }}"
+                  - "BMC Bootonce Status : {{ xtoph_deploy.machine_profile.bmc.bootonce_status }}"
                   - "BMC Bootonce PXE    : {{ xtoph_deploy.machine_profile.bmc.bootonce_pxe }}"
                   - "BMC Bootonce VMedia : {{ xtoph_deploy.machine_profile.bmc.bootonce_media }}"
                   - "BMC Bootonce Clear  : {{ xtoph_deploy.machine_profile.bmc.bootonce_clear }}"
@@ -119,171 +120,293 @@
                   - "BMC Reset           : {{ xtoph_deploy.machine_profile.bmc.reset }}"
               when:
                 - xtoph_deploy.debug == true
-    
-            - name: "baremetal-deploy : (BMC) bootonce-clear"
-              script: >
-                  {{ xtoph_deploy.machine_profile.bmc.bootonce_clear }}
-                  -u "{{ t_user }}" 
-                  -p "{{ t_pass }}" 
-                  -i "{{ t_bmc }}" 
-              when:
-                - xtoph_deploy.machine_profile.bmc.bootonce_clear != "manual"
-
+   
             ##
-            ##    Having vMedia inserted can affect pxe installs,
-            ##    so we always clear virtual media
+            ##    Clear Bootonce Flag
             ##
 
-            - name: "baremetal-deploy : (BMC) media-status"
-              script: >
-                  {{ xtoph_deploy.machine_profile.bmc.media_status }}
-                  -u "{{ t_user }}"
-                  -p "{{ t_pass }}"
-                  -i "{{ t_bmc }}"
-                  --chomp
-              register: bmc_result
-              when:
-                - xtoph_deploy.machine_profile.bmc.media_status != "manual"
-    
-            - name: "baremetal-deploy : (BMC) media-eject"
-              script: >
-                  {{ xtoph_deploy.machine_profile.bmc.media_eject }}
-                  -u "{{ t_user }}"
-                  -p "{{ t_pass }}"
-                  -i "{{ t_bmc }}"
+            - block: 
+
+                  - name: "baremetal-deploy : (BMC DEBUG) bootonce-clear command"
+                    debug:
+                      msg: >
+                        {{ xtoph_deploy.machine_profile.bmc.bootonce_clear }}
+                        -u "{{ t_user }}"
+                        -p "************" 
+                        -i "{{ t_bmc  }}" 
+                    when:
+                      - xtoph_deploy.debug == true
+          
+                  - name: "baremetal-deploy : (BMC) bootonce-clear"
+                    script: >
+                        {{ xtoph_deploy.machine_profile.bmc.bootonce_clear }}
+                        -u "{{ t_user }}" 
+                        -p "{{ t_pass }}" 
+                        -i "{{ t_bmc }}" 
+                    when:
+                      - xtoph_deploy.machine_profile.bmc.bootonce_status != "manual"
+                      - xtoph_deploy.machine_profile.bmc.bootonce_clear  != "manual"
+      
+                  - name: "baremetal-deploy : (BMC) wait for bootonce-status != set"
+                    script: >
+                        {{ xtoph_deploy.machine_profile.bmc.bootonce_status }}
+                        -u "{{ t_user }}"
+                        -p "{{ t_pass }}"
+                        -i "{{ t_bmc }}"
+                        --chomp
+                    register: local_result
+                    until: local_result.stdout == "unset"
+                    retries: 10
+                    delay: 15 
+
+                  - name: "baremetal-deploy : (BMC DEBUG) bootonce-status result"
+                    debug:
+                      msg: "{{ xtoph_deploy.machine_profile.bmc.bootonce_status }} returned: {{ local_result.stdout }}"
+                    when:
+                      - xtoph_deploy.debug == true
+
               when:
                 - xtoph_deploy.machine_profile.bmc.media_status != "manual"
                 - xtoph_deploy.machine_profile.bmc.media_eject  != "manual"
-                - bmc_result.stdout == "inserted"
-    
-            - name: "baremetal-deploy : (BMC) wait for media-status = ejected"
-              script: >
-                  {{ xtoph_deploy.machine_profile.bmc.media_status }}
-                  -u "{{ t_user }}"
-                  -p "{{ t_pass }}"
-                  -i "{{ t_bmc }}"
-                  --chomp
-              register: local_result
-              until: local_result.stdout == "ejected"
-              retries: 10
-              delay: 30 
+
+            - name: "baremetal-deploy : (BMC) Manual Check Point"
+              pause:
+                prompt: "Press ENTER to confirm BOOTONCE FLAG is CLEARED"
               when:
+                - xtoph_deploy.machine_profile.bmc.media_status    == "manual" or
+                  xtoph_deploy.machine_profile.bmc.bootonce_clear  == "manual"
+  
+            ##
+            ##    Eject vMedia 
+            ##      inserted media can affect pxe installs so always eject
+            ##
+
+            - block: 
+
+                  - name: "baremetal-deploy : (BMC DEBUG) media-eject  command"
+                    debug:
+                      msg: >
+                        {{ xtoph_deploy.machine_profile.bmc.media_eject }}
+                        -u "{{ t_user }}"
+                        -p "************" 
+                        -i "{{ t_bmc  }}" 
+                    when:
+                      - xtoph_deploy.debug == true
+          
+                  - name: "baremetal-deploy : (BMC) media-eject"
+                    script: >
+                        {{ xtoph_deploy.machine_profile.bmc.media_eject }}
+                        -u "{{ t_user }}"
+                        -p "{{ t_pass }}"
+                        -i "{{ t_bmc }}"
+          
+                  - name: "baremetal-deploy : (BMC) wait for media-status = ejected"
+                    script: >
+                        {{ xtoph_deploy.machine_profile.bmc.media_status }}
+                        -u "{{ t_user }}"
+                        -p "{{ t_pass }}"
+                        -i "{{ t_bmc }}"
+                        --chomp
+                    register: local_result
+                    until: local_result.stdout == "ejected"
+                    retries: 10
+                    delay: 15
+
+                  - name: "baremetal-deploy : (BMC DEBUG) media-status result"
+                    debug:
+                      msg: "{{ xtoph_deploy.machine_profile.bmc.media_status }} returned: {{ local_result.stdout }}"
+                    when:
+                      - xtoph_deploy.debug == true
+
               when:
                 - xtoph_deploy.machine_profile.bmc.media_status != "manual"
                 - xtoph_deploy.machine_profile.bmc.media_eject  != "manual"
-                - bmc_result.stdout == "inserted"
 
             - name: "baremetal-deploy : (BMC) Manual Check Point"
               pause:
                 prompt: "Press ENTER to confirm VIRTUAL MEDIA IS EJECTED"
               when:
-                - xtoph_deploy.machine_profile.bmc.media_status == "manual"
-   
-            - name: "baremetal-deploy : (BMC) custom-actions"
-              script: >
-                  {{ xtoph_deploy.machine_profile.bmc.custom_actions }}
-                  -u "{{ t_user }}"
-                  -p "{{ t_pass }}" 
-                  -i "{{ t_bmc }}" 
-              when:
-                - xtoph_deploy.machine_profile.bmc.custom_actions | length
+                - xtoph_deploy.machine_profile.bmc.media_status == "manual" or
+                  xtoph_deploy.machine_profile.bmc.media_eject  == "manual"
+  
+##
+##  This custom action may be interferin with bootonce-pxe
+##
+ 
+#            - name: "baremetal-deploy : (BMC) custom-actions"
+#              script: >
+#                  {{ xtoph_deploy.machine_profile.bmc.custom_actions }}
+#                  -u "{{ t_user }}"
+#                  -p "{{ t_pass }}" 
+#                  -i "{{ t_bmc }}" 
+#              when:
+#                - xtoph_deploy.machine_profile.bmc.custom_actions | length
 
-            - name: "baremetal-deploy : (BMC) debug - media insert"
-              debug:
-                msg: >
-                  {{ xtoph_deploy.machine_profile.bmc.media_insert }}
-                  -u "{{ t_user }}"
-                  -p "************" 
-                  -i "{{ t_bmc  }}" 
-                  -m "{{ t_url  }}"
-                  -n "{{ t_nfs  }}"
+            ##
+            ##    Insert vMedia 
+            ##
+
+            - block:
+
+                  - name: "baremetal-deploy : (BMC DEBUG) media-insert command"
+                    debug:
+                      msg: >
+                        {{ xtoph_deploy.machine_profile.bmc.media_insert }}
+                        -u "{{ t_user }}"
+                        -p "************" 
+                        -i "{{ t_bmc  }}" 
+                        -m "{{ t_url  }}"
+                        -n "{{ t_nfs  }}"
+                    when:
+                      - xtoph_deploy.debug == true
+          
+                  - name: "baremetal-deploy : (BMC) media-insert"
+                    script: >
+                        {{ xtoph_deploy.machine_profile.bmc.media_insert }}
+                        -u "{{ t_user }}"
+                        -p "{{ t_pass }}" 
+                        -i "{{ t_bmc  }}" 
+                        -m "{{ t_url  }}"
+                        -n "{{ t_nfs  }}"
+      
+                  - name: "baremetal-deploy : (BMC) wait for media-status == inserted"
+                    script: >
+                        {{ xtoph_deploy.machine_profile.bmc.media_status }}
+                        -u "{{ t_user }}"
+                        -p "{{ t_pass }}" 
+                        -i "{{ t_bmc }}" 
+                        --chomp
+                    register: local_result
+                    until: local_result.stdout == "inserted"
+                    retries: 600
+                    delay: 5
+
+                  - name: "baremetal-deploy : (BMC DEBUG) media-status result"
+                    debug:
+                      msg: "{{ xtoph_deploy.machine_profile.bmc.media_status }} returned: {{ local_result.stdout }}"
+                    when:
+                      - xtoph_deploy.debug == true
+
               when:
-                - xtoph_deploy.debug == true
-    
-            - name: "baremetal-deploy : (BMC) media-insert"
-              script: >
-                  {{ xtoph_deploy.machine_profile.bmc.media_insert }}
-                  -u "{{ t_user }}"
-                  -p "{{ t_pass }}" 
-                  -i "{{ t_bmc  }}" 
-                  -m "{{ t_url  }}"
-                  -n "{{ t_nfs  }}"
-              register: local_result
-              retries: 8 
-              delay: 45 
-              until: local_result is not failed
-              when:
+                - xtoph_deploy.kickstart_profile.method != "pxe"
                 - xtoph_deploy.machine_profile.bmc.media_status != "manual"
                 - xtoph_deploy.machine_profile.bmc.media_insert != "manual"
-                - xtoph_deploy.kickstart_profile.method != "pxe"
-
-            - name: "baremetal-deploy : (BMC) wait for media-status == inserted"
-              script: >
-                  {{ xtoph_deploy.machine_profile.bmc.media_status }}
-                  -u "{{ t_user }}"
-                  -p "{{ t_pass }}" 
-                  -i "{{ t_bmc }}" 
-                  --chomp
-              register: targetinfo_result
-              until: targetinfo_result.stdout == "inserted"
-              retries: 600
-              delay: 5
-              when:
-                - xtoph_deploy.machine_profile.bmc.media_status != "manual"
-                - xtoph_deploy.machine_profile.bmc.media_insert != "manual"
-                - xtoph_deploy.kickstart_profile.method != "pxe"
-    
+          
             - name: "baremetal-deploy : (BMC) Manual Check Point"
               pause:
                 prompt: "Press ENTER to confirm VIRTUAL MEDIA IS INSERTED"
               when:
+                - xtoph_deploy.kickstart_profile.method != "pxe"
                 - xtoph_deploy.machine_profile.bmc.media_status == "manual" or
                   xtoph_deploy.machine_profile.bmc.media_insert == "manual"
-                - xtoph_deploy.kickstart_profile.method != "pxe"
-   
-    
-    
+  
+
+  
             ##
-            ##    NOTE: setting bootonce via redfish on dell creates
-            ##          a job which needs to finish.  So hopefully 
-            ##          we can just try a couple of times and it
-            ##          will eventually complete
+            ##    Set bootonce-media
             ##
-    
-            - name: "baremetal-deploy : (BMC) bootonce-media"
-              script: >
-                  {{ xtoph_deploy.machine_profile.bmc.bootonce_media }}
-                  -u "{{ t_user }}" 
-                  -p "{{ t_pass }}" 
-                  -i "{{ t_bmc }}" 
-              register: targetinfo_result
-              until: targetinfo_result.rc == 0
-              retries: 12
-              delay: 5
+
+            - block:
+
+                  - name: "baremetal-deploy : (BMC DEBUG) bootonce-media command"
+                    debug:
+                      msg: >
+                        {{ xtoph_deploy.machine_profile.bmc.bootonce_media }}
+                        -u "{{ t_user }}"
+                        -p "************" 
+                        -i "{{ t_bmc  }}" 
+                    when:
+                      - xtoph_deploy.debug == true
+          
+                  - name: "baremetal-deploy : (BMC) bootonce-media"
+                    script: >
+                        {{ xtoph_deploy.machine_profile.bmc.bootonce_media }}
+                        -u "{{ t_user }}" 
+                        -p "{{ t_pass }}" 
+                        -i "{{ t_bmc }}" 
+          
+                  - name: "baremetal-deploy : (BMC) wait for bootonce-status == set"
+                    script: >
+                        {{ xtoph_deploy.machine_profile.bmc.bootonce_status }}
+                        -u "{{ t_user }}"
+                        -p "{{ t_pass }}"
+                        -i "{{ t_bmc }}"
+                        --chomp
+                    register: local_result
+                    until: local_result.stdout == "set"
+                    retries: 10
+                    delay: 15
+
+                  - name: "baremetal-deploy : (BMC DEBUG) bootonce-status result"
+                    debug:
+                      msg: "{{ xtoph_deploy.machine_profile.bmc.bootonce_status }} returned: {{ local_result.stdout }}"
+                    when:
+                      - xtoph_deploy.debug == true
+
               when:
-                - xtoph_deploy.machine_profile.bmc.bootonce_media != "manual"
                 - xtoph_deploy.kickstart_profile.method != "pxe"
-    
-            - name: "baremetal-deploy : (BMC) bootonce-pxe"
-              script: >
-                  {{ xtoph_deploy.machine_profile.bmc.bootonce_pxe }}
-                  -u "{{ t_user }}" 
-                  -p "{{ t_pass }}" 
-                  -i "{{ t_bmc }}" 
-              when:
-                - xtoph_deploy.machine_profile.bmc.bootonce_pxe != "manual"
-                - xtoph_deploy.kickstart_profile.method == "pxe"
+                - xtoph_deploy.machine_profile.bmc.bootonce_media  != "manual"
+                - xtoph_deploy.machine_profile.bmc.bootonce_status != "manual"
 
             - name: "baremetal-deploy : (BMC) Manual Check Point"
               pause:
                 prompt: "Press ENTER to confirm BOOTONCE MEDIA IS SET"
               when:
-                - xtoph_deploy.machine_profile.bmc.bootonce_media == "manual"
                 - xtoph_deploy.kickstart_profile.method != "pxe"
+                - xtoph_deploy.machine_profile.bmc.bootonce_status == "manual" or
+                  xtoph_deploy.machine_profile.bmc.bootonce_media == "manual"
+
+
+
+            ##
+            ##    Set bootonce-pxe
+            ##
+
+            - block:
+
+                  - name: "baremetal-deploy : (BMC DEBUG) bootonce-pxe command"
+                    debug: 
+                      msg: >
+                        {{ xtoph_deploy.machine_profile.bmc.bootonce_pxe }}
+                        -u "{{ t_user }}" 
+                        -p "************" 
+                        -i "{{ t_bmc  }}" 
+                    when:
+                      - xtoph_deploy.debug == true
+      
+                  - name: "baremetal-deploy : (BMC) bootonce-pxe"
+                    script: >
+                        {{ xtoph_deploy.machine_profile.bmc.bootonce_pxe }}
+                        -u "{{ t_user }}" 
+                        -p "{{ t_pass }}" 
+                        -i "{{ t_bmc }}" 
+      
+                  - name: "baremetal-deploy : (BMC) wait for bootonce-status == set"
+                    script: >
+                        {{ xtoph_deploy.machine_profile.bmc.bootonce_status }}
+                        -u "{{ t_user }}"
+                        -p "{{ t_pass }}"
+                        -i "{{ t_bmc }}"
+                        --chomp
+                    register: local_result
+                    until: local_result.stdout == "set"
+                    retries: 10
+                    delay: 15
+
+                  - name: "baremetal-deploy : (BMC DEBUG) bootonce-status result"
+                    debug:
+                      msg: "{{ xtoph_deploy.machine_profile.bmc.bootonce_status }} returned: {{ local_result.stdout }}"
+                    when:
+                      - xtoph_deploy.debug == true
+
+              when:
+                - xtoph_deploy.kickstart_profile.method == "pxe"
+                - xtoph_deploy.machine_profile.bmc.bootonce_status != "manual" or
+                  xtoph_deploy.machine_profile.bmc.bootonce_pxe != "manual"
 
             - name: "baremetal-deploy : (BMC) Manual Check Point"
               pause:
-                prompt: "Press ENTER to confirm BOOTONCE PXE IS SET"
+                prompt: "Press ENTER to confirm BOOTONCE PXE is SET"
               when:
                 - xtoph_deploy.machine_profile.bmc.bootonce_pxe == "manual"
                 - xtoph_deploy.kickstart_profile.method == "pxe"
@@ -299,10 +422,18 @@
             ##          and then continue
             ##
      
-            - name: "baremetal-deploy : (BMC) pause to allow bootonce set-up to complete"
-              pause:
-                seconds: 3
+#            - name: "baremetal-deploy : (BMC) pause to allow bootonce set-up to complete"
+#              pause:
+#                seconds: 15
     
+#            - name: "baremetal-deploy : (BMC) TEMPORARY Check Point"
+#              pause:
+#                prompt: "Press ENTER after validating BOOTONCE PXE status"
+
+            ##
+            ##    POWER UP SYSTEM(s)
+            ##
+
             - name: "baremetal-deploy : (BMC) power-status"
               script: >
                   {{ xtoph_deploy.machine_profile.bmc.power_status }}

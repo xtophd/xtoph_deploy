@@ -96,16 +96,178 @@ vmedia_nowait:
     wait_for_shutdown: "{{ h_pwrOFF | default(false) }}"
     wait_for_ssh:      false
 
+##
+##
+##
 
+rhel103:
+    name:              "rhel10.3"
+    family:            "rhel10"
+    description:       "Red Hat Enterprise Linux 10.3 ISO"
+    vender:            "redhat"
+    arch:              "x86_64"
+    version:           "10.3"
+    method:            "cdrom"
+    wait_for_powerup:  false
+    wait_for_shutdown: "{{ h_pwrOFF | default(true) }}"
+    wait_for_ssh:      true
+    netcfg_override:   "none"
+    template:          "ks-rhel10.j2"
+    boot_iso:          "rhel-10.3-x86_64-dvd.iso"
+    repo_iso:          "rhel-10.3-x86_64-dvd.iso"
+    boot_iso_chksum:   "e75131f850de8baef88d3822c63abe1f66434992be168afed30506906a69ceff"
+    repo_iso_chksum:   "e75131f850de8baef88d3822c63abe1f66434992be168afed30506906a69ceff"
+    mnt:               "rhel-10.3"
+    kvm_os_type:       "rhel_8x64"
+    repos:
+        baseos:
+            name:      "my-rhel-10-baseos-rpms"
+            subpath:   "/BaseOS"
+        appstream:
+            name:      "my-rhel-10-appstream-rpms"
+            subpath:   "/AppStream"
 
-##
-##
-##
+rhel103-bootiso:
+    name:              "rhel10.3-bootiso"
+    family:            "rhel10"
+    description:       "Red Hat Enterprise Linux 10.3 Boot ISO"
+    vender:            "redhat"
+    arch:              "x86_64"
+    version:           "10.3"
+    method:            "network"
+    wait_for_powerup:  false
+    wait_for_shutdown: "{{ h_pwrOFF | default(true) }}"
+    wait_for_ssh:      true
+    netcfg_override:   "none"
+    template:          "ks-rhel10.j2"
+    boot_iso:          "rhel-10.3-x86_64-boot.iso"
+    repo_iso:          "rhel-10.3-x86_64-dvd.iso"
+    boot_iso_chksum:   "a7d65755139a526b3fb62c012d41b14c1f247546419e831bebb564f91451a967"
+    repo_iso_chksum:   "e75131f850de8baef88d3822c63abe1f66434992be168afed30506906a69ceff"
+    mnt:               "rhel-10.3"
+    kvm_os_type:       "rhel_8x64"
+    repos:
+        baseos:
+            name:      "my-rhel10-baseos-rpms"
+            subpath:   "/BaseOS"
+        appstream:
+            name:      "my-rhel10-appstream-rpms"
+            subpath:   "/AppStream"
+
+rhel103-pxe:
+    name:              "rhel10.3-pxe"
+    family:            "rhel10"
+    description:       "Red Hat Enterprise Linux 10.3 PXE"
+    vender:            "redhat"
+    method:            "pxe"
+    arch:              "x86_64"
+    version:           "10.3"
+    wait_for_powerup:  false
+    wait_for_shutdown: "{{ h_pwrOFF | default(true) }}"
+    wait_for_ssh:      true
+    netcfg_override:   "static"
+    template:          "ks-rhel10.j2"
+    boot_iso:          "rhel-10.3-x86_64-boot.iso"
+    repo_iso:          "rhel-10.3-x86_64-dvd.iso"
+    boot_iso_chksum:   "a7d65755139a526b3fb62c012d41b14c1f247546419e831bebb564f91451a967"
+    repo_iso_chksum:   "e75131f850de8baef88d3822c63abe1f66434992be168afed30506906a69ceff"
+    mnt:               "rhel-10.3"
+    kvm_os_type:       "rhel_8x64"
+    repos:
+        baseos:
+            name:      "my-rhel10-baseos-rpms"
+            subpath:   "/BaseOS"
+        appstream:
+            name:      "my-rhel10-appstream-rpms"
+            subpath:   "/AppStream"
+
+## --
+
+rhel102:
+    name:              "rhel10.2"
+    family:            "rhel10"
+    description:       "Red Hat Enterprise Linux 10.2 ISO"
+    vender:            "redhat"
+    arch:              "x86_64"
+    version:           "10.2"
+    method:            "cdrom"
+    wait_for_powerup:  false
+    wait_for_shutdown: "{{ h_pwrOFF | default(true) }}"
+    wait_for_ssh:      true
+    netcfg_override:   "none"
+    template:          "ks-rhel10.j2"
+    boot_iso:          "rhel-10.2-x86_64-dvd.iso"
+    repo_iso:          "rhel-10.2-x86_64-dvd.iso"
+    boot_iso_chksum:   "e15cb333529c332e76e4b1b946efe3515c99f996546675aec18e8effdf2540a5"
+    repo_iso_chksum:   "e15cb333529c332e76e4b1b946efe3515c99f996546675aec18e8effdf2540a5"
+    mnt:               "rhel-10.2"
+    kvm_os_type:       "rhel_8x64"
+    repos:
+        baseos:
+            name:      "my-rhel-10-baseos-rpms"
+            subpath:   "/BaseOS"
+        appstream:
+            name:      "my-rhel-10-appstream-rpms"
+            subpath:   "/AppStream"
+
+rhel102-bootiso:
+    name:              "rhel10.2-bootiso"
+    family:            "rhel10"
+    description:       "Red Hat Enterprise Linux 10.2 Boot ISO"
+    vender:            "redhat"
+    arch:              "x86_64"
+    version:           "10.2"
+    method:            "network"
+    wait_for_powerup:  false
+    wait_for_shutdown: "{{ h_pwrOFF | default(true) }}"
+    wait_for_ssh:      true
+    netcfg_override:   "none"
+    template:          "ks-rhel10.j2"
+    boot_iso:          "rhel-10.2-x86_64-boot.iso"
+    repo_iso:          "rhel-10.2-x86_64-dvd.iso"
+    boot_iso_chksum:   "675001a587c15f0c56c09beca6b1576c3be63cc4a0754e375ce93a6afda3dc8a"
+    repo_iso_chksum:   "e15cb333529c332e76e4b1b946efe3515c99f996546675aec18e8effdf2540a5"
+    mnt:               "rhel-10.1"
+    kvm_os_type:       "rhel_8x64"
+    repos:
+        baseos:
+            name:      "my-rhel10-baseos-rpms"
+            subpath:   "/BaseOS"
+        appstream:
+            name:      "my-rhel10-appstream-rpms"
+            subpath:   "/AppStream"
+
+rhel102-pxe:
+    name:              "rhel10.1-pxe"
+    family:            "rhel10"
+    description:       "Red Hat Enterprise Linux 10.2 PXE"
+    vender:            "redhat"
+    method:            "pxe"
+    arch:              "x86_64"
+    version:           "10.2"
+    wait_for_powerup:  false
+    wait_for_shutdown: "{{ h_pwrOFF | default(true) }}"
+    wait_for_ssh:      true
+    netcfg_override:   "static"
+    template:          "ks-rhel10.j2"
+    boot_iso:          "rhel-10.2-x86_64-boot.iso"
+    repo_iso:          "rhel-10.2-x86_64-dvd.iso"
+    boot_iso_chksum:   "675001a587c15f0c56c09beca6b1576c3be63cc4a0754e375ce93a6afda3dc8a"
+    repo_iso_chksum:   "e15cb333529c332e76e4b1b946efe3515c99f996546675aec18e8effdf2540a5"
+    mnt:               "rhel-10.2"
+    kvm_os_type:       "rhel_8x64"
+    repos:
+        baseos:
+            name:      "my-rhel10-baseos-rpms"
+            subpath:   "/BaseOS"
+        appstream:
+            name:      "my-rhel10-appstream-rpms"
+            subpath:   "/AppStream"
 
 rhel101:
     name:              "rhel10.1"
     family:            "rhel10"
-    description:       "Red Hat Enterprise Linux 10 ISO"
+    description:       "Red Hat Enterprise Linux 10.1 ISO"
     vender:            "redhat"
     arch:              "x86_64"
     version:           "10.1"
@@ -132,7 +294,7 @@ rhel101:
 rhel101-bootiso:
     name:              "rhel10.1-bootiso"
     family:            "rhel10"
-    description:       "Red Hat Enterprise Linux 10 Boot ISO"
+    description:       "Red Hat Enterprise Linux 10.1 Boot ISO"
     vender:            "redhat"
     arch:              "x86_64"
     version:           "10.1"
@@ -159,7 +321,7 @@ rhel101-bootiso:
 rhel101-pxe:
     name:              "rhel10.1-pxe"
     family:            "rhel10"
-    description:       "Red Hat Enterprise Linux 10 PXE"
+    description:       "Red Hat Enterprise Linux 10.1 PXE"
     vender:            "redhat"
     method:            "pxe"
     arch:              "x86_64"
@@ -186,7 +348,7 @@ rhel101-pxe:
 rhel100:
     name:              "rhel10.0"
     family:            "rhel10"
-    description:       "Red Hat Enterprise Linux 10 ISO"
+    description:       "Red Hat Enterprise Linux 10.0 ISO"
     vender:            "redhat"
     arch:              "x86_64"
     version:           "10.0"
@@ -213,7 +375,7 @@ rhel100:
 rhel100-bootiso:
     name:              "rhel10.0-bootiso"
     family:            "rhel10"
-    description:       "Red Hat Enterprise Linux 10 Boot ISO"
+    description:       "Red Hat Enterprise Linux 10.0 Boot ISO"
     vender:            "redhat"
     arch:              "x86_64"
     version:           "10.0"
@@ -240,7 +402,7 @@ rhel100-bootiso:
 rhel100-pxe:
     name:              "rhel10.0-pxe"
     family:            "rhel10"
-    description:       "Red Hat Enterprise Linux 10 PXE"
+    description:       "Red Hat Enterprise Linux 10.0 PXE"
     vender:            "redhat"
     method:            "pxe"
     arch:              "x86_64"
@@ -263,90 +425,6 @@ rhel100-pxe:
         appstream:
             name:      "my-rhel10-appstream-rpms"
             subpath:   "/AppStream"
-
-
-
-#rhel10-beta:
-#    name:              "rhel10.0"
-#    family:            "rhel10"
-#    description:       "Red Hat Enterprise Linux 10 (BETA) ISO"
-#    vender:            "redhat"
-#    arch:              "x86_64"
-#    version:           "10.0-beta"
-#    method:            "cdrom"
-#    wait_for_powerup:  false
-#    wait_for_shutdown: "{{ h_pwrOFF | default(true) }}"
-#    wait_for_ssh:      true
-#    netcfg_override:   "none"
-#    template:          "ks-rhel10.j2"
-#    boot_iso:          "rhel-10.0-beta-x86_64-dvd.iso"
-#    repo_iso:          "rhel-10.0-beta-x86_64-dvd.iso"
-#    boot_iso_chksum:   "f837ceb4e481aa630f83b2151bb41c9fa5043b1460305d52a0e00646466ed4ac"
-#    repo_iso_chksum:   "f837ceb4e481aa630f83b2151bb41c9fa5043b1460305d52a0e00646466ed4ac"
-#    mnt:               "rhel-10.0"
-#    kvm_os_type:       "rhel_8x64"
-#    repos:
-#        baseos:
-#            name:      "my-rhel-10-baseos-rpms"
-#            subpath:   "/BaseOS"
-#        appstream:
-#            name:      "my-rhel-10-appstream-rpms"
-#            subpath:   "/AppStream"
-
-#rhel10-beta-bootiso:
-#    name:              "rhel10.0-bootiso"
-#    family:            "rhel10"
-#    description:       "Red Hat Enterprise Linux 10 (BETA) Boot ISO"
-#    vender:            "redhat"
-#    arch:              "x86_64"
-#    version:           "10.0-beta"
-#    method:            "network"
-#    wait_for_powerup:  false
-#    wait_for_shutdown: "{{ h_pwrOFF | default(true) }}"
-#    wait_for_ssh:      true
-#    netcfg_override:   "none"
-#    template:          "ks-rhel10.j2"
-#    boot_iso:          "rhel-10.0-beta-x86_64-boot.iso"
-#    repo_iso:          "rhel-10.0-beta-x86_64-dvd.iso"
-#    boot_iso_chksum:   "f837ceb4e481aa630f83b2151bb41c9fa5043b1460305d52a0e00646466ed4ac"
-#    repo_iso_chksum:   "6fa5fb47bd569147150852e872a65ba0bda94e5ebad5e2014ce62a7ec92d3dc5"
-#    mnt:               "rhel-10.0"
-#    kvm_os_type:       "rhel_8x64"
-#    repos:
-#        baseos:
-#            name:      "my-rhel10-baseos-rpms"
-#            subpath:   "/BaseOS"
-#        appstream:
-#            name:      "my-rhel10-appstream-rpms"
-#            subpath:   "/AppStream"
-
-#rhel10-beta-pxe:
-#    name:              "rhel10.0-pxe"
-#    family:            "rhel10"
-#    description:       "Red Hat Enterprise Linux 10 (BETA) PXE"
-#    vender:            "redhat"
-#    method:            "pxe"
-#    arch:              "x86_64"
-#    version:           "10.0-beta"
-#    wait_for_powerup:  false
-#    wait_for_shutdown: "{{ h_pwrOFF | default(true) }}"
-#    wait_for_ssh:      true
-#    netcfg_override:   "static"
-#    template:          "ks-rhel10.j2"
-#    boot_iso:          "rhel-10.0-beta-x86_64-boot.iso"
-#    repo_iso:          "rhel-10.0-beta-x86_64-dvd.iso"
-#    boot_iso_chksum:   "f837ceb4e481aa630f83b2151bb41c9fa5043b1460305d52a0e00646466ed4ac"
-#    repo_iso_chksum:   "6fa5fb47bd569147150852e872a65ba0bda94e5ebad5e2014ce62a7ec92d3dc5"
-#    mnt:               "rhel-10.0"
-#    kvm_os_type:       "rhel_8x64"
-#    repos:
-#        baseos:
-#            name:      "my-rhel10-baseos-rpms"
-#            subpath:   "/BaseOS"
-#        appstream:
-#            name:      "my-rhel10-appstream-rpms"
-#            subpath:   "/AppStream"
-
 
 ##
 ##
@@ -852,8 +930,8 @@ rhel97:
     template:          "ks-rhel9.j2"
     boot_iso:          "rhel-9.7-x86_64-dvd.iso"
     repo_iso:          "rhel-9.7-x86_64-dvd.iso"
-    boot_iso_chksum:   ""
-    repo_iso_chksum:   ""
+    boot_iso_chksum:   "aac774e5aba1c0275d50e0cc4e0e08eca660a116773280596e0bcb894d2da16d"
+    repo_iso_chksum:   "aac774e5aba1c0275d50e0cc4e0e08eca660a116773280596e0bcb894d2da16d"
     mnt:               "rhel-9.7"
     kvm_os_type:       "rhel_8x64"
     repos:
@@ -879,8 +957,8 @@ rhel97-bootiso:
     template:          "ks-rhel9-bootiso.j2"
     boot_iso:          "rhel-9.7-x86_64-boot.iso"
     repo_iso:          "rhel-9.7-x86_64-dvd.iso"
-    boot_iso_chksum:   ""
-    repo_iso_chksum:   ""
+    boot_iso_chksum:   "11b56483dd1c69ddf46832becd195d68b67b4472fcfade1ac4b27c57c72f773e"
+    repo_iso_chksum:   "aac774e5aba1c0275d50e0cc4e0e08eca660a116773280596e0bcb894d2da16d"
     mnt:               "rhel-9.7"
     kvm_os_type:       "rhel_8x64"
     repos:
@@ -906,9 +984,90 @@ rhel97-pxe:
     template:          "ks-rhel9-bootiso.j2"
     boot_iso:          "rhel-9.7-x86_64-boot.iso"
     repo_iso:          "rhel-9.7-x86_64-dvd.iso"
-    boot_iso_chksum:   ""
-    repo_iso_chksum:   ""
+    boot_iso_chksum:   "11b56483dd1c69ddf46832becd195d68b67b4472fcfade1ac4b27c57c72f773e"
+    repo_iso_chksum:   "aac774e5aba1c0275d50e0cc4e0e08eca660a116773280596e0bcb894d2da16d"
     mnt:               "rhel-9.7"
+    kvm_os_type:       "rhel_8x64"
+    repos:
+        baseos:
+            name:      "my-rhel9-baseos-rpms"
+            subpath:   "/BaseOS"
+        appstream:
+            name:      "my-rhel9-appstream-rpms"
+            subpath:   "/AppStream"
+
+rhel99:
+    name:              "rhel99"
+    family:            "rhel9"
+    description:       "Red Hat Enterprise Linux 9.9 DVD"
+    vender:            "redhat"
+    arch:              "x86_64"
+    version:           "9.9"
+    method:            "cdrom"
+    wait_for_powerup:  false
+    wait_for_shutdown: "{{ h_pwrOFF | default(true) }}"
+    wait_for_ssh:      true
+    netcfg_override:   "none"
+    template:          "ks-rhel9.j2"
+    boot_iso:          "rhel-9.9-x86_64-dvd.iso"
+    repo_iso:          "rhel-9.9-x86_64-dvd.iso"
+    boot_iso_chksum:   "9833bfb1888a307228cc2487912c0529d5253ffe96c79ef1a5219011e4ab067e"
+    repo_iso_chksum:   "9833bfb1888a307228cc2487912c0529d5253ffe96c79ef1a5219011e4ab067e"
+    mnt:               "rhel-9.9"
+    kvm_os_type:       "rhel_8x64"
+    repos:
+        baseos:
+            name:      "my-rhel-9-baseos-rpms"
+            subpath:   "/BaseOS"
+        appstream:
+            name:      "my-rhel-9-appstream-rpms"
+            subpath:   "/AppStream"
+
+rhel99-bootiso:
+    name:              "rhel99-bootiso"
+    family:            "rhel9"
+    description:       "Red Hat Enterprise Linux 9.9 Boot ISO"
+    vender:            "redhat"
+    arch:              "x86_64"
+    version:           "9.9"
+    method:            "network"
+    wait_for_powerup:  false
+    wait_for_shutdown: "{{ h_pwrOFF | default(true) }}"
+    wait_for_ssh:      true
+    netcfg_override:   "none"
+    template:          "ks-rhel9-bootiso.j2"
+    boot_iso:          "rhel-9.9-x86_64-boot.iso"
+    repo_iso:          "rhel-9.9-x86_64-dvd.iso"
+    boot_iso_chksum:   "5b285d3634227ca1ceb5d5b8a6c0c046dee867b555770bd01f8564158b44a77e"
+    repo_iso_chksum:   "9833bfb1888a307228cc2487912c0529d5253ffe96c79ef1a5219011e4ab067e"
+    mnt:               "rhel-9.9"
+    kvm_os_type:       "rhel_8x64"
+    repos:
+        baseos:
+            name:      "my-rhel9-baseos-rpms"
+            subpath:   "/BaseOS"
+        appstream:
+            name:      "my-rhel9-appstream-rpms"
+            subpath:   "/AppStream"
+
+rhel99-pxe:
+    name:              "rhel99-pxe"
+    family:            "rhel9"
+    description:       "Red Hat Enterprise Linux 9.9 Boot PXE"
+    vender:            "redhat"
+    arch:              "x86_64"
+    version:           "9.9"
+    method:            "pxe"
+    wait_for_powerup:  false
+    wait_for_shutdown: "{{ h_pwrOFF | default(true) }}"
+    wait_for_ssh:      true
+    netcfg_override:   "static"
+    template:          "ks-rhel9-bootiso.j2"
+    boot_iso:          "rhel-9.9-x86_64-boot.iso"
+    repo_iso:          "rhel-9.9-x86_64-dvd.iso"
+    boot_iso_chksum:   "5b285d3634227ca1ceb5d5b8a6c0c046dee867b555770bd01f8564158b44a77e"
+    repo_iso_chksum:   "9833bfb1888a307228cc2487912c0529d5253ffe96c79ef1a5219011e4ab067e"
+    mnt:               "rhel-9.9"
     kvm_os_type:       "rhel_8x64"
     repos:
         baseos:
